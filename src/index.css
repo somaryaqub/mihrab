@@ -1,0 +1,332 @@
+@import url('https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya+Sans+SC&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Background transition */
+  --bg-transition-duration: 60s;
+  
+  /* Hijri date customization */
+  --hijri-day-size: 8rem;
+  --hijri-month-size: 4rem;
+  --hijri-year-size: 3rem;
+  --hijri-day-color: rgba(255, 255, 255, 0.95);
+  --hijri-month-color: rgba(255, 255, 255, 0.9);
+  --hijri-year-color: rgba(255, 255, 255, 0.85);
+  
+  /* Prayer time customization */
+  --prayer-current-name-size: 2rem;
+  --prayer-current-time-size: 1.5rem;
+  --prayer-future-name-size: 2rem;
+  --prayer-future-time-size: 1.5rem;
+  --prayer-past-name-size: 1.75rem;
+  --prayer-past-time-size: 1.4rem;
+
+  /* Prayer time colors */
+  --prayer-current-name-color: rgba(255, 255, 255, 1);
+  --prayer-current-time-color: rgba(255, 255, 255, 0.9);
+  --prayer-future-name-color: rgba(255, 255, 255, 0.9);
+  --prayer-future-time-color: rgba(255, 255, 255, 0.8);
+  --prayer-past-name-color: rgba(255, 255, 255, 0.7);
+  --prayer-past-time-color: rgba(255, 255, 255, 0.6);
+
+  /* Hour indicators */
+  --hour-indicator-color: rgba(255, 255, 255, 1);
+  
+  /* Layout */
+  --time-marker-height: 4.3vh;
+  --hour-indicator-width: 2rem;
+  --timeline-padding: 2rem;
+
+  /* Warning indicator */
+  --warning-animation-duration: 1s;
+
+  /* Prayer backgrounds */
+  --fajr-background: url('https://somaryaqub.github.io/dynamic3/fajr.png');
+  --sunrise-background: url('https://somaryaqub.github.io/dynamic3/duha.png');
+  --dhuhr-background: url('https://somaryaqub.github.io/dynamic3/duhur.png');
+  --asr-background: url('https://somaryaqub.github.io/dynamic3/asr.png');
+  --maghrib-background: url('https://somaryaqub.github.io/dynamic3/maghrib.png');
+ --isha-background: url('https://somaryaqub.github.io/dynamic3/isha.png');
+  --tahajjud-background: url('https://somaryaqub.github.io/isha.png');
+
+  /* Time indicator */
+  --time-indicator-size: 8px;
+  --time-indicator-color: #ffffff;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Alegreya Sans', sans-serif;
+}
+
+#root {
+  height: 100%;
+  width: 100%;
+}
+
+.prayer-app {
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.prayer-app::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.15));
+  z-index: 1;
+}
+
+.prayer-app > * {
+  position: relative;
+  z-index: 2;
+}
+
+.timeline-container {
+  position: relative;
+  height: 100%;
+  padding: var(--timeline-padding) 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.time-marker {
+  height: var(--time-marker-height);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.prayer-time-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.prayer-time-entry {
+  position: absolute;
+  transform: translateY(-50%);
+  width: 100%;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.hour-marker-container {
+  position: absolute;
+  right: 0.5ch;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  z-index: 20;
+  width: var(--hour-indicator-width);
+  height: 100%;
+}
+
+.hour-indicator {
+  color: var(--hour-indicator-color);
+  width: 100%;
+  text-align: right;
+  line-height: var(--time-marker-height);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.time-indicator-global {
+  position: fixed;
+  right: 0.5ch;
+  width: var(--time-indicator-size);
+  height: var(--time-indicator-size);
+  background-color: var(--time-indicator-color);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  transition: top 0.3s ease-out;
+  z-index: 50;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.prayer-time-container.past {
+  position: absolute;
+  left: 1ch;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+}
+
+.prayer-time-container.current {
+  position: absolute;
+  right: 2ch;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+}
+
+.prayer-current-highlight {
+  position: relative;
+  padding: 0.25rem 0.5rem;
+  margin-right: -0.5rem;
+  color: #ffffff;
+}
+
+.prayer-current-highlight::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20%;
+  height: 2.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 1.25rem;
+  z-index: -1;
+}
+
+.prayer-current-name {
+  font-size: var(--prayer-current-name-size);
+  color: var(--prayer-current-name-color);
+  font-weight: 500;
+}
+
+.prayer-current-time {
+  font-size: var(--prayer-current-time-size);
+  color: var(--prayer-current-time-color);
+}
+
+.prayer-future-name {
+  font-size: var(--prayer-future-name-size);
+  color: var(--prayer-future-name-color);
+  font-weight: 500;
+}
+
+.prayer-future-time {
+  font-size: var(--prayer-future-time-size);
+  color: var(--prayer-future-time-color);
+}
+
+.prayer-past-name {
+  font-size: var(--prayer-past-name-size);
+  color: var(--prayer-past-name-color);
+  font-weight: 500;
+}
+
+.prayer-past-time {
+  font-size: var(--prayer-past-time-size);
+  color: var(--prayer-past-time-color);
+}
+
+.hijri-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hijri-day {
+  font-size: var(--hijri-day-size);
+  color: var(--hijri-day-color);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hijri-month {
+  font-size: var(--hijri-month-size);
+  color: var(--hijri-month-color);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hijri-year {
+  font-size: var(--hijri-year-size);
+  color: var(--hijri-year-color);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hijri-year::after {
+  content: ' ah';
+  font-family: 'Alegreya Sans SC', sans-serif;
+}
+
+.prayer-warning {
+  font-size: 2rem;
+  margin-top: 1rem;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity var(--warning-animation-duration) ease-out,
+              transform var(--warning-animation-duration) ease-out;
+}
+
+.prayer-warning.dismissed {
+  opacity: 0;
+  transform: scale(0);
+}
+
+.falling-characters-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.falling-character {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.8);
+  animation: fall 3s linear forwards;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.background-transition {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity var(--bg-transition-duration) ease-in-out;
+  z-index: 0;
+}
+
+.background-transition.active {
+  opacity: 1;
+  z-index: 1;
+}
